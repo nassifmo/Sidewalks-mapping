@@ -70,17 +70,27 @@ body.push(bullet("Mount an iPhone Pro on a car roof, 2.5 m above the road, facin
 body.push(bullet("Tape-measure the camera height. This removes the scale problem from the start."));
 body.push(bullet("Use the phone's own motion tracking and LiDAR to place every frame in metres."));
 body.push(bullet("Machine learning finds things: edges, objects, faces. Geometry measures them."));
-body.push(bullet("Where parked cars hide the curb: measure it through gaps, bridge short gaps with geometry, and walk the blocks that stay hidden."));
-body.push(H2("Filling curbs hidden by parked cars"));
+body.push(bullet("Where parked cars hide the curb, fill it with the guided-curve method below."));
+body.push(H2("Filling curbs hidden by parked cars: the guided-curve method"));
 body.push(P("A curb follows the road, so the visible curb before and after a parked car shows where it runs behind it. Published methods that bridge single parked cars this way reach about 5–6 cm error (Liu et al. 2022; Zhao et al. 2021). We will:"));
 body.push(...numbered([
   "Use the visible curb in gaps, driveways and corners as fixed points.",
   "Add lines visible above or beside the cars as guides: the wall line, lane paint, the outer sides of the parked cars and rows of trees or poles.",
   "Fit one smooth curve per block (Gaussian-process regression). It follows the curb's direction at both ends and gives each slice its own ± error, which grows with gap length.",
-  "Learn how smoothly Beirut curbs bend from blocks driven when they were empty.",
-  "Flag places where the curb may change behind a car (driveways, parking ramps, bus bays, corner extensions) and walk them.",
+  "Learn how smoothly Beirut curbs bend from stretches where the curb is fully visible.",
+  "Flag places where the curb may change behind a car (driveways, parking ramps, bus bays, corner extensions) and give them a wider error range.",
 ], newList()));
-body.push(P("Expected error (estimate): 5–8 cm across one car, 8–15 cm across 6–20 m, about 7–10 cm as a block average. Permanently parked cars therefore matter less: walking is needed only for long gaps and suspected curb changes."));
+body.push(P("Expected error (estimate): 5–8 cm across one car, 8–15 cm across 6–20 m, about 7–10 cm as a block average."));
+body.push(P("**Risk note:** this method is custom-built by us. Its parts come from published work, but no paper has tested this exact combination. Its accuracy is therefore an estimate until our own validation measures it (section 6, side test 6, and the 150 check points in Phase 8)."));
+body.push(P("**Backup plan:** if validation shows the guided curve is not accurate enough, we add these extra steps:"));
+body.push(...numbered([
+  "Count parked cars on sample streets at different hours.",
+  "Drive the same streets several times, at the hours with the fewest parked cars.",
+  "Combine all passes, so each pass reveals curb the others missed.",
+  "Use older Mapillary photos where the curb was visible on another date.",
+  "Walk the blocks that stay hidden, measuring with the same phone.",
+], newList()));
+body.push(P("These cost more time, so they are used only if the guided curve fails."));
 
 body.push(H1("4. Expected accuracy"));
 body.push(P("These are estimates based on published studies and our own geometry. The validation phase will measure the real values."));
@@ -123,11 +133,10 @@ const phases = [
     "Start the campaign only if the rig passes.",
   ]],
   ["Phase 4: Capture", [
-    "Drive in the lane next to the parked cars.",
+    "Drive in the lane nearest the sidewalk.",
     "Keep to 15–20 km/h.",
     "Capture each side of the street from its own side.",
     "Record in the morning or late afternoon.",
-    "Re-drive busy blocks when fewer cars are parked.",
   ]],
   ["Phase 5: Process", [
     "**[ML]** Blur faces and number plates.",
@@ -146,14 +155,14 @@ const phases = [
   ["Phase 6: Measure width", [
     "Find the curb from its height step.",
     "Fit one smooth curb line per block, guided by the wall, lane paint and parked-car lines.",
-    "Bridge gaps only behind parked cars.",
-    "Never bridge more than 20 m.",
+    "Fill the hidden curb from that line.",
+    "Give each filled slice its own ± error.",
     "Find the wall above the parked cars.",
     "Cut the wall with the sidewalk surface to get the back edge.",
     "Measure the width every 1–2 m.",
-    "Label each slice: measured, bridged or unreliable.",
+    "Label each slice: measured or filled.",
     "**[ML]** Give each slice a confidence rating.",
-    "Walk the blocks with too many unreliable slices.",
+    "Flag possible curb changes behind cars.",
   ]],
   ["Phase 7: Objects", [
     "**[ML]** Pre-label 300–800 Beirut frames with SAM 3.",
@@ -182,7 +191,7 @@ const phases = [
     "Feed every correction back as training data.",
     "**[ML]** Let the model pick the next frames to label.",
     "**[ML]** Retrain the segmentation model on Beirut frames.",
-    "Set the bridging limits from the validation results.",
+    "Tune the guided curve from the validation results.",
     "Re-run and re-check.",
   ]],
   ["Phase 10: Publish and scale", [
@@ -207,10 +216,8 @@ body.push(...numbered([
   "Test how far LiDAR reaches in full sun.",
   "Run a 2-hour heat test.",
   "Check 50 frames for blur.",
-  "Count parked cars at three times of day.",
-  "Measure how much curb each re-drive adds.",
   "Re-measure 10 % of validation stations blind.",
-  "Delete visible curb from an empty-street drive and re-bridge it, to measure bridging error.",
+  "Hide stretches of visible curb, re-fill them with the guided curve, and measure the error against gap length.",
   "Compare depth models on DC: MoGe-2, VGGT and UniDepthV2.",
 ], newList()));
 
@@ -256,13 +263,13 @@ body.push(bullet("Rating confidence and turning it into error ranges."));
 body.push(bullet("Choosing the next frames worth labelling."));
 body.push(H2("Deliberately not used"));
 body.push(bullet("Scale. It comes from the tape-measured height, phone tracking and LiDAR."));
-body.push(bullet("Hidden curbs. They are bridged with geometry. No AI method has been shown to place a hidden curb accurately."));
+body.push(bullet("Hidden curbs. They are filled with the guided curve, not by AI image fill-in. No AI fill-in method has been shown to place a hidden curb accurately."));
 body.push(bullet("The width itself. It is computed from the two edges."));
 
 body.push(H1("9. What we will have at the end"));
 body.push(H2("Sidewalk map"));
 body.push(bullet("Every sidewalk as a line, both sides of each street."));
-body.push(bullet("A width every 1–2 m, labelled measured, bridged or unreliable, each with its own ± error range."));
+body.push(bullet("A width every 1–2 m, labelled measured or filled, each with its own ± error range."));
 body.push(bullet("Curb height along each sidewalk."));
 body.push(bullet("Blocks we could not measure clearly marked, not guessed."));
 body.push(H2("Objects map"));
@@ -279,8 +286,7 @@ body.push(bullet("Measured average error, object precision and recall."));
 body.push(bullet("A validation report with all numbers and methods."));
 body.push(H2("New findings"));
 body.push(bullet("How much a car-roof iPhone's tracking drifts."));
-body.push(bullet("How much curb is visible by street type and time of day in Beirut."));
-body.push(bullet("How width error grows with the length of the hidden gap."));
+body.push(bullet("How accurate the guided curve is across hidden gaps of different lengths."));
 body.push(H2("A repeatable pipeline"));
 body.push(bullet("Code on GitHub that turns a drive into these maps."));
 body.push(bullet("A segmentation model and an object detector trained on Beirut."));
@@ -297,7 +303,7 @@ body.push(bullet("Compare neighbourhoods fairly."));
 body.push(bullet("Extend the method to other Lebanese cities."));
 
 body.push(H1("10. Limits"));
-body.push(bullet("Long hidden gaps and places where the curb may change behind a car are flagged, then walked, not measured from the car."));
+body.push(bullet("Long hidden gaps and places where the curb may change behind a car carry wider error ranges."));
 body.push(bullet("Pavement condition (cracks, broken tiles) is not covered unless added later."));
 body.push(bullet("Map positions stay at about 1–3 m unless we get LEB-CORS access or a $220 GPS receiver. Widths are not affected."));
 
@@ -307,7 +313,7 @@ body.push(table(["Risk", "How we test it", "Fallback"], [
   ["A reported iOS bug may cause drift", "Repeat the loop with LiDAR off", "Use an older iOS version"],
   ["Phone overheating", "Two-hour run in the morning", "Capture before 11:00 or after 16:00"],
   ["LEB-CORS access unknown", "Send a formal request now", "Own base receiver, or skip; widths do not need it"],
-  ["Parked cars may never move", "Drive 5 streets at three times of day", "Bridge with the guided curve; walk only long gaps"],
+  ["Guided-curve method is custom-built and not fully backed by a paper", "Hide visible curb, re-fill it and measure the error; check against the 150 field points", "Backup plan: repeat passes at low-parking hours, older Mapillary photos, and walking the hidden blocks"],
 ], [3000, 3326, 2700]));
 body.push(gap());
 
@@ -345,11 +351,11 @@ body.push(table(["Risk", "A: Hardened iPhone", "B: Stereo camera", "C: LiDAR + c
 ], [2600, 2142, 2142, 2142]));
 body.push(gap());
 body.push(H2("What none of them fix"));
-body.push(bullet("Parked cars still hide the curb. That is geometry, not the sensor, so re-driving and walking stay in the plan."));
+body.push(bullet("Parked cars still hide the curb from any sensor on the car. The guided curve fills these sections in every option."));
 body.push(bullet("LEB-CORS access is still unknown. Widths do not need it."));
 body.push(H2("Effect on accuracy (estimates)"));
 body.push(bullet("Option A: about 5–10 cm on measured stretches and 7–10 cm per block, if the rig test passes."));
-body.push(bullet("Option C: about 3–6 cm on measured stretches and 6–9 cm per block. Parked cars become almost the only limit."));
+body.push(bullet("Option C: about 3–6 cm on measured stretches and 6–9 cm per block. Filled sections behind parked cars become almost the only limit."));
 body.push(H2("Recommendation"));
 body.push(...numbered([
   "Run the one-day rig test with the iPhone first. It costs almost nothing.",
