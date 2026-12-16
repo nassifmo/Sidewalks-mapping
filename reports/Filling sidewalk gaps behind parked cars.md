@@ -1,0 +1,110 @@
+# See More Curb, Bridge Less, Flag the Rest
+
+The best plan for Beirut has two parts. First, observe more of the curb by capturing at the right time. Second, bridge only short gaps with geometry and flag the long ones. No AI method can measure a curb it never saw. Published "see behind the car" networks give guesses with no metric accuracy. So the chosen approach has four pieces. Fuse every frame of a block into one ARKit frame, and record hidden cells as "unknown", not as "not sidewalk". Re-drive busy streets once at a low-parking time. Bridge the curb with a smooth, gated curve that reports its own uncertainty. Take the back edge from the wall, which stays visible above the car roofs. Send a walker with the phone only to the blocks that are still flagged. One correction to the earlier plan matters most. The old block average of 10–20 cm assumed that 60–70% of the curb is visible. Our geometry says a single drive past dense parallel parking probably sees only **25–35%**. With the chosen method, we expect about **50–70% of the curb to be measured** and **under 10% to stay unreliable**. That gives a block-average width error of about **8–12 cm** (range 7–15 cm). The validation re-drive must still confirm this. Published studies give strong anchors for short gaps: about **5–6 cm** error across one hidden car in survey-grade laser data. No study reports error against gap length. Our re-drive would be the first to measure it.
+
+*How to read the numbers.* A number with a link is **published**. A number tagged **[E]** is **our own estimate**, from arithmetic or judgement. It is a forecast, not a result. Our Washington DC results (car panoramas MAE 1.34 m, on-foot photos MAE 0.47 m) came from archive imagery with no LiDAR and no known poses. They do not test the iPhone-on-car plan. Every centimetre figure for that plan is still [E].
+
+## A phone on the roof cannot see over a parked car
+
+Height does not solve this. Picture a parked car 1.5 m tall, its outer side 2.5 m from the phone, and the curb about 4.3–4.6 m away. With the phone at 2.75 m, the car's shadow on the ground reaches about **9.5 m** from the phone. That hides the curb and roughly **5 m of sidewalk** behind it [E]. To see the curb over the car, the phone would need to sit about **23 m** high [E]. A 4 m mast still hides 2.6 m of sidewalk [E]. A taller rig only helps on the building side of wide sidewalks.
+
+The walls tell a better story. On a 2 m sidewalk, the shop or building front is about 6.6 m from the phone. The sight line clears the car roof and hits the wall at about **0.8 m** above the ground [E]. The wall's base is hidden. The wall above it is not. So the back edge can come from a vertical plane fitted to the wall and then cut with the sidewalk ground plane. The curb is the hard edge. The back edge is mostly solvable.
+
+How much curb does one drive see? Published laser-mapping data shows the scale of the problem. In Vigo and Paris, cars caused **80.6% of ground occlusions**, and each car hid about **11.9 m²** of ground ([Balado et al. 2020](https://isprs-annals.copernicus.org/articles/VI-4-W1-2020/13/2020/isprs-annals-VI-4-W1-2020-13-2020.pdf)). Across four datasets about **27%** of the ground was hidden, and **65%** in the worst one ([Balado et al. 2020](https://isprs-annals.copernicus.org/articles/VI-4-W1-2020/13/2020/isprs-annals-VI-4-W1-2020-13-2020.pdf)). For the curb line itself in Beirut, here is our model [E]. Assume about 80% of a block's curb length can hold a parked car; the rest is driveways, entrances and corners. Assume 90% of those spaces are full at a busy hour. Then about 72% of the curb is hidden, and one drive sees only **25–35%**. On one Beirut street, reporters counted 25 cars parked *on* a 315 m sidewalk ([L'Orient Today](https://today.lorientlejour.com/article/1312987/sidewalk-struggles-beirut-streets-pose-challenge-to-pedestrians.html)). Cars like that hide the curb from both sides. They also break any rule that "cars line up along the curb".
+
+Range is a second limit. iPhone LiDAR reaches only about **5 m** ([Luetzenburg et al. 2021](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8593014/)). The curb, at 4.3–4.6 m, is right at that limit. The wall, at 6–7 m, is beyond it. The car should drive in the lane next to the parked cars. Each block face should be captured from its own side. Wall depth must come from multi-frame triangulation, which works well with ARKit's metric poses, or from MoGe-2 scaled by the known camera height.
+
+## Eleven methods exist; only observations count as measurements
+
+The methods fall into two groups. **Observation methods** fill a hidden spot with something a sensor really saw, from another frame, another day or another viewpoint. **Inference methods** fill it with what is likely: a fitted curve, a prior, or a learned guess. Only the first group gives a measurement. The second gives an estimate. Some estimates, such as short geometric bridges, are very good. Others have no proven accuracy.
+
+| Method | How it works | Best published number | Observed or guessed | Fit for our setup |
+|---|---|---|---|---|
+| Multi-frame fusion within one drive | Every frame sees each gap from a slightly different angle; fuse all frames in one metric frame | Multi-view filling in 3D city maps, gain not quantified ([Aijazi et al. 2013](https://www.scitepress.org/Papers/2013/41827/41827.pdf)) | Observed | **Core.** Free; ARKit poses already give the shared frame |
+| Low-parking re-drive | Drive again when fewer cars park; curbs stay put, cars move | Arlington VA: 30–40% occupancy at 8 AM ([Arlington study](https://arlingtonva.us/files/sharedassets/public/v/1/transportation/documents/rkk_onstreet_parking_study_other-areas.pdf)); but full parking "remains occupied" even when cars change ([Balado et al. 2020](https://isprs-annals.copernicus.org/articles/VI-4-W1-2020/13/2020/isprs-annals-VI-4-W1-2020-13-2020.pdf)) | Observed | **Core, targeted.** Low cost; payoff depends on Beirut turnover, which nobody has measured |
+| Walking capture with the phone | Phone on the sidewalk; cars sit behind the sensor | Sidewalk-borne LiDAR width error 0.1–4.6 cm against a static scanner ([Lee et al. 2026](https://www.mdpi.com/1424-8220/26/5/1480/htm)) | Observed | **Fill-in only.** Most accurate, about 10× slower than driving [E] |
+| Higher mast | See over cars | Curb needs ~23 m height [E] | — | Rejected |
+| Two oblique phones | Look forward and back through gaps | No study | Observed | Low gain. One phone recording video already sees each gap from many angles [E] |
+| Low, under-car camera | Look under the car body | No study | Observed | Untested; would see only part of the gutter [E] |
+| Geometric curb bridging | Link visible curb pieces with straight lines, Bézier or B-spline curves, a least-cost path, or a Kalman tracker | Bézier linking: **6.0 cm RMSE**, ~10 cm max, whole curb ([Zhao et al. 2021](https://mdpi.com/2072-4292/13/12/2407)); interpolation under parked cars: **5.1 cm** ([Liu et al. 2022](https://www.gdmc.nl/publications/2022/AiC_VehicleGroundOcculsionsMLS.pdf)) | Inferred from real anchors | **Core.** CPU only; matches our planned block curve |
+| Wall plane for the back edge | Fit the wall above the cars; cut it with the ground plane | No cm figure published | Observed wall, inferred base | **Core,** checked where the wall base is visible |
+| Older Mapillary images | Find dates when the curb spot was empty | Single-image width ~25 cm MAE ([UrbanVGGT](https://arxiv.org/abs/2603.22531)) | Observed, decimetre | **Optional** anchor inside long gaps |
+| 12 cm port orthophoto / Tile2Net | From above, cars hide the road next to the curb, not the curb | Tile2Net sidewalk IoU **82.7%** ([Hosseini et al. 2023](https://www.evl.uic.edu/documents/ceus_mappingthewalk_miranda.pdf)) | Observed, decimetre | Port pilot only; ±15–35 cm width [E] |
+| Learned "see-behind" AI | Amodal segmentation, bird's-eye layout, inpainting, 3D Gaussian splatting | MonoLayout hidden-road IoU **33–43%** at 31 cm cells ([Mani et al. 2020](https://arxiv.org/pdf/2002.08394)) | Guessed | Rejected for measurement |
+
+The geometric bridging papers give the useful rules. A Google patent decides whether to link two curb ends by comparing the gap with the lane width. Gaps under one lane width (about 3 m) are likely to link. Gaps over two lane widths (about 7 m) are unlikely. Gaps over six lane widths (about 20 m) are rejected ([US9870437](https://patents.google.com/patent/US9870437)). The same patent has an **occluder test** we can copy almost directly. It looks at what stands in front of the gap and what stands behind it. An obstacle in front and none behind means a parked car is hiding the curb, so link it. An obstacle behind and none in front means a real break, such as a garage entrance, so do not link. Nothing on either side means open space, such as a corner, so do not link ([US9870437](https://patents.google.com/patent/US9870437)). Liu et al. used the parked car's curb-side edge to find the local curb direction. They report that badly segmented or angled cars did not spoil the result ([Liu et al. 2022](https://www.gdmc.nl/publications/2022/AiC_VehicleGroundOcculsionsMLS.pdf)). Learned boundary completion (BoundaryNet) beat an earlier learned method by only about 2 points of precision and recall. It also needs dense laser training data and satellite centrelines ([Ma et al. 2021](https://uwaterloo.ca/geospatial-intelligence/sites/default/files/uploads/documents/2021-ma-etal-tits-boundarynet.pdf)).
+
+The learned "see-behind" methods fail our needs for clear reasons. Amodal panoptic segmentation predicts the hidden parts of *cars*. It does not predict the road or sidewalk under them ([PAPS](https://arxiv.org/pdf/2205.14637)). One bird's-eye model, PON, simply refuses to predict hidden cells. It pushes them to 50% and leaves them out of scoring ([Roddick & Cipolla 2020](https://arxiv.org/pdf/2003.13402)). Inpainting and street-scene "unveiling" are judged only on image metrics, never on curb position. StreetUnveiler needed a **16 GB GPU and about 3 hours per scene** ([StreetUnveiler](https://ar5iv.labs.arxiv.org/html/2405.18416)). ProPainter fits 8 GB only at 720×480 in half precision, and its licence is non-commercial ([ProPainter](https://raw.githubusercontent.com/sczhou/ProPainter/main/README.md)). These models also learned their street habits in the US, Germany and Singapore, not in Beirut. They have one good idea we should borrow. StreetUnveiler splits the scene into observed, partly observed and unobserved regions ([StreetUnveiler](https://ar5iv.labs.arxiv.org/html/2405.18416)). That split is exactly the confidence layer we need. We can get it from our own fused LiDAR without any neural network.
+
+## Chosen method: observe first, bridge with gates, walk the leftovers
+
+The best combination for a low budget, an 8 GB laptop and no drones uses five parts. Each part does one job.
+
+**1. Occlusion-aware block fusion.** Put every frame of a block into one ARKit frame. Label each ground cell as seen curb, seen sidewalk, seen road, or hidden. A hidden cell is "unknown", never "not sidewalk". Most of the gain from oblique views comes for free here, because consecutive video frames already look through each gap from many angles [E].
+
+**2. One low-parking re-drive on busy blocks.** Run a small occupancy test first: drive a sample of streets two or three times at different hours. Then re-drive only where turnover pays off. Commercial streets are likely emptiest early on Sunday mornings. Residential streets may be emptiest mid-morning on workdays [E]. Under independent turnover, the hidden share after N passes is about *p*ᴺ, where *p* is occupancy at each pass [E]. In practice, residents keep the same spots, so real gains are smaller [E]. Align the two drives on walls and other fixed structures. This adds only a few centimetres [E].
+
+**3. Gated, uncertainty-aware curb curve.** Find curb points from the LiDAR height step; Liu et al. used a jump of more than 3 cm ([Liu et al. 2022](https://www.gdmc.nl/publications/2022/AiC_VehicleGroundOcculsionsMLS.pdf)). Combine them with the Mask2Former curb class. Then fit one robust, smooth curve per block. Use curves that match the curb's direction at each end, not straight chords. A straight chord across a curved curb misses by about L²/8R. That is **12.5 cm for a 10 m gap on a 100 m radius** and **25 cm for 20 m on 200 m** [E]. Allow a bridge only if the occluder test says "car in front". Cap the curve's bend. Fit it as a Gaussian process or Kalman smoother along the block. Its uncertainty then grows in the middle of each gap and gives each section a σ [E]. Use the wall line and the line of parked cars as checks on direction, not as measurements. Our existing per-photo straight edges stay as a consistency check.
+
+**4. Back edge from the wall.** Fit vertical planes to wall points about 0.8–3 m above ground. Cut them with the sidewalk ground plane. Accept the result only where it agrees with the visible sidewalk edge at the ends of the block. Plinths, steps, ramps and shop displays move the walkable edge away from the wall. This step cannot fix that [E].
+
+**5. Walking fill-in.** After steps 1–4, flag every block still above a set share of unreliable curb. Send one person with the same phone to walk those blocks one at a time. Anchor each walk to the curb pieces the car already measured, which keeps ARKit drift short [E]. A 2024 iPhone study found sidewalk-side capture better than scanning from mid-street, where parked cars caused large gaps ([Marshall et al. 2024](https://rosap.ntl.bts.gov/view/dot/87091)).
+
+Two sources are optional and cheap. Multi-date Mapillary frames can place a decimetre-level anchor in the middle of a long gap. The data is CC BY-SA, so derived data must be shared alike. In the port pilot only, the 12 cm orthophoto can check curb position from above.
+
+Three risks need a test early. First, ARKit is built for handheld use. Nothing in our notes shows it on a car roof at 20–30 km/h. Vibration, motion blur and tracking loss must be checked on day one. Second, the curb sits at the edge of LiDAR range. Third, every gap bridge depends on the two end anchors being in one consistent frame. So bridge inside one ARKit session, or after aligning sessions on walls.
+
+## Expected accuracy: about 8–12 cm per block, with most curb measured
+
+Published accuracy for bridged curbs comes from survey-grade mobile laser scanners, and only for gaps about one car long. Interpolating ground under parked cars in Delft gave **5.1 cm** total error, checked against a later scan with the cars gone. Those occlusions were at most about **6.7 m** across ([Liu et al. 2022](https://www.gdmc.nl/publications/2022/AiC_VehicleGroundOcculsionsMLS.pdf)). Bézier gap linking gave **6.0 cm** horizontal RMSE for a whole curb, bridges included, with about **10 cm** maximum deviation ([Zhao et al. 2021](https://mdpi.com/2072-4292/13/12/2407)). BoundaryNet put **all** completed "large gap" boundaries within a **5 cm** buffer on its test sections. The paper does not say how long those gaps were ([Ma et al. 2021](https://uwaterloo.ca/geospatial-intelligence/sites/default/files/uploads/documents/2021-ma-etal-tits-boundarynet.pdf)). **No study reports error against gap length.** Everything below 6 m is therefore anchored. Everything beyond is our estimate.
+
+| Situation | Earlier estimate | New estimate [E] | Published anchor | What changed |
+|---|---|---|---|---|
+| **Measured**: both edges observed in the fused frame, curb within ~5 m | 5–10 cm | **5–10 cm** | iPhone LiDAR ±1 cm on objects over 10 cm ([Luetzenburg et al. 2021](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8593014/)); sidewalk-borne width 0.1–4.6 cm ([Lee et al. 2026](https://www.mdpi.com/1424-8220/26/5/1480/htm)) | Unchanged. Re-drive alignment adds 1–3 cm; fusion adds robustness |
+| **Short bridge**: ≤6 m (one car), anchors both sides, occluder test passed | 10–15 cm (all gaps under 10 m) | **6–12 cm** | 5.1 cm ([Liu](https://www.gdmc.nl/publications/2022/AiC_VehicleGroundOcculsionsMLS.pdf)); 6.0 cm RMSE ([Zhao](https://mdpi.com/2072-4292/13/12/2407)) | Split out; anchored to survey data plus iPhone noise and drift |
+| **Long bridge**: 6–20 m (2–4 cars), straight block, direction checks agree | 10–15 cm under 10 m; 15–30 cm beyond | **10–20 cm** | None | Curves that follow the curb's direction remove most of the chord error |
+| **Unreliable**: over 20 m, one-sided anchor, bend, bus bay, or cars on the sidewalk | 15–30 cm, flagged | **Not reported as measured.** 15–30+ cm | Patent rejects links over ~6 lane widths ([US9870437](https://patents.google.com/patent/US9870437)) | Sent to the walking list, or split by a re-drive or Mapillary anchor |
+| **Car-position hint only** | 20–30 cm | **20–40 cm**, labelled "estimated" | None | Beirut cars often sit partly on the sidewalk |
+| **Block average** | 10–20 cm, assuming 60–70% visible | **8–12 cm typical (7–15 cm)** with the chosen method; **14–20 cm** for one drive alone | — | Visible share re-estimated; more curb measured |
+
+The bigger change is in *which* curb is measured and which is guessed. The table shows a typical dense Beirut block [E].
+
+| Share of curb length [E] | Earlier plan's assumption | One busy-hour drive, realistic | Chosen method (fusion + re-drive + gated curve + walking fill-in) |
+|---|---|---|---|
+| Measured | 60–70% | 25–35% | **50–70%** |
+| Short bridge (≤6 m) | ~20% | 15–25% | 10–20% |
+| Long bridge (6–20 m) | ~10% | 20–30% | 10–20% |
+| Unreliable (flagged) | ~5% | 15–25% | **≤10%**, and listed for walking |
+
+The block averages come from weighting each class by its error range. The chosen mix (about 58% measured, 18% short, 16% long and 8% unreliable) gives about 7–14 cm, with a centre near 10 cm. The realistic single drive gives about 14–19 cm. Most of that error comes from the unreliable 15–25% [E]. So the new method improves the block average only modestly over the old *assumed* figure. Its real gain is honesty and coverage. It roughly doubles the measured share and cuts the guessed share by more than half, compared with what one drive actually sees.
+
+Three caveats apply. First, every figure assumes a clean back edge, such as a wall or fence. Where the frontage is irregular, a definition error adds on top, and no method removes it. Second, the cm-level figures rest on LiDAR and ARKit working on a moving car. That is untested. Third, Beirut parking turnover is unknown. If residents' cars never move, the re-drive adds little. The measured share then falls towards 35–45%, unless more blocks are walked [E].
+
+## Build it in six steps, then prove it with an empty-street re-drive
+
+The order below puts the cheap, decisive pieces first. All of it runs on the CPU or within 8 GB of video memory.
+
+| Step | What to build | Done when |
+|---|---|---|
+| 1 | Occlusion-aware block fusion in the ARKit frame (seen curb / seen sidewalk / hidden) | Each block has a map of hidden cells; on-roof ARKit tracking confirmed stable |
+| 2 | Curb points from the LiDAR height step plus the Mask2Former curb class | Curb points along visible stretches agree with per-photo edges |
+| 3 | Gap classifier using the front/behind occluder test and car detections | Driveways and corners stop being bridged |
+| 4 | Gated smooth curb curve with σ per section; flags for measured, short, long and unreliable | Every metre of curb carries a class and a σ |
+| 5 | Wall-plane back edge, checked at visible spots; width every 1–2 m | Width and confidence layer published per block |
+| 6 | Capture changes: occupancy test, then re-drives and walking fill-in driven by the flags | Unreliable share ≤10% on pilot blocks |
+
+**Validation.** Pick 10–20 blocks, about 1–2 km, with straight and curved curbs and both commercial and residential streets. Drive each block twice. Do the test drive at a busy hour. Do the truth drive when few cars park, such as early Sunday morning. Align the two drives on walls. Then score in three ways.
+
+First, take the curb the truth drive saw and score the busy-drive bridges against it. This measures real gaps.
+
+Second, make **synthetic gaps**. On curb that is fully visible in the truth drive, delete stretches of 2, 4, 6, 10, 15, 20, 30 and 40 m. Re-run the bridge and score it. This yields hundreds of gaps per length bin from the same drive. It gives the **error-against-gap-length curve** that the literature lacks. Compare it with the real gaps from the first check. Synthetic gaps miss the false curb points that real bumpers cause, so they can look too good.
+
+Third, laser-measure 30–50 stations in the measured class to check absolute width.
+
+Report the median and 90th-percentile error per gap bin. Check that about 68% of errors fall within 1σ. Then set the bridge limits from the curve. Example: allow a gap class only if 90% of its errors are under 15 cm. Also score the occluder test: how often did it call a real driveway a hidden curb?
+
+## Conclusion
+
+The parked-car problem is mostly a capture problem, not a modelling problem. Geometry shuts out the curb behind a car from any affordable height. Learned completion gives guesses that cannot carry a centimetre claim. The real levers are *when* we drive and *where* we walk. Geometry then closes the short gaps it is proven to close. One drive past dense parking probably sees far less curb than the earlier plan assumed. So the most useful number from the pilot is not a width error. It is the measured share of curb by street type and hour. That share sets how many re-drives and walking hours Beirut needs.
+
+The validation re-drive is worth more than its cost. It turns our gap limits from borrowed lane-width rules into Beirut-calibrated thresholds. It also yields the first published-quality curve of curb error against gap length. Neither the laser-mapping nor the street-view literature has one. With that curve and a calibrated σ, every published width carries an honest label: measured, bridged with a stated error, or not yet known.
