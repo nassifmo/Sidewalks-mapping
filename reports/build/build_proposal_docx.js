@@ -364,7 +364,13 @@ body.push(...numbered([
   "Skip Option B, because it does not fix tracking, the biggest unknown.",
 ], newList()));
 
-body.push(H1("13. What I am asking for"));
+body.push(H1("13. Two terms explained"));
+body.push(H2("LEB-CORS"));
+body.push(P("Lebanon's national network of GPS reference stations, run by the Lebanese Army's Directorate of Geographic Affairs (13 stations). It sends corrections that improve GPS from about 5–10 m to about 3 cm. It only affects where sidewalks sit on the map, not widths or object distances. Access terms are unknown, so we will request access formally. Without it, we can use our own base receiver or skip it."));
+body.push(H2("Law 81/2018"));
+body.push(P("Lebanon's Law on Electronic Transactions and Personal Data. It treats any information that can identify a person as personal data. Processing it normally requires a declaration to the Ministry of Economy and Trade, unless an exemption applies. Our videos show faces and number plates, so we blur them, keep raw video encrypted and delete it after processing. The university should confirm whether we must declare or whether an exemption applies."));
+
+body.push(H1("14. What I am asking for"));
 body.push(...numbered([
   "Approval of the steps in this proposal.",
   "Approval to run the one-day rig test.",
