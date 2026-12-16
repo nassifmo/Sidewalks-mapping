@@ -71,12 +71,22 @@ body.push(bullet("Tape-measure the camera height. This removes the scale problem
 body.push(bullet("Use the phone's own motion tracking and LiDAR to place every frame in metres."));
 body.push(bullet("Machine learning finds things: edges, objects, faces. Geometry measures them."));
 body.push(bullet("Where parked cars hide the curb: measure it through gaps, bridge short gaps with geometry, and walk the blocks that stay hidden."));
+body.push(H2("Filling curbs hidden by parked cars"));
+body.push(P("A curb follows the road, so the visible curb before and after a parked car shows where it runs behind it. Published methods that bridge single parked cars this way reach about 5–6 cm error (Liu et al. 2022; Zhao et al. 2021). We will:"));
+body.push(...numbered([
+  "Use the visible curb in gaps, driveways and corners as fixed points.",
+  "Add lines visible above or beside the cars as guides: the wall line, lane paint, the outer sides of the parked cars and rows of trees or poles.",
+  "Fit one smooth curve per block (Gaussian-process regression). It follows the curb's direction at both ends and gives each slice its own ± error, which grows with gap length.",
+  "Learn how smoothly Beirut curbs bend from blocks driven when they were empty.",
+  "Flag places where the curb may change behind a car (driveways, parking ramps, bus bays, corner extensions) and walk them.",
+], newList()));
+body.push(P("Expected error (estimate): 5–8 cm across one car, 8–15 cm across 6–20 m, about 7–10 cm as a block average. Permanently parked cars therefore matter less: walking is needed only for long gaps and suspected curb changes."));
 
 body.push(H1("4. Expected accuracy"));
 body.push(P("These are estimates based on published studies and our own geometry. The validation phase will measure the real values."));
 body.push(table(["Measure", "Today", "Expected"], [
   ["Width, where both edges are seen", "0.47 m (on foot), 1.34 m (car)", "5–10 cm"],
-  ["Width, block average with parked cars", "Not measured", "8–12 cm"],
+  ["Width, block average with parked cars", "Not measured", "7–10 cm"],
   ["Clear walking width", "Not computed", "10–15 cm"],
   ["Object detection (poles and others)", "25 % precision, 10 % recall", "70–85 %"],
   ["Object distance from curb", "Mostly unknown", "3–8 cm within 5 m, 5–15 cm beyond"],
@@ -135,7 +145,7 @@ const phases = [
   ]],
   ["Phase 6: Measure width", [
     "Find the curb from its height step.",
-    "Fit one smooth curb line per block.",
+    "Fit one smooth curb line per block, guided by the wall, lane paint and parked-car lines.",
     "Bridge gaps only behind parked cars.",
     "Never bridge more than 20 m.",
     "Find the wall above the parked cars.",
@@ -287,7 +297,7 @@ body.push(bullet("Compare neighbourhoods fairly."));
 body.push(bullet("Extend the method to other Lebanese cities."));
 
 body.push(H1("10. Limits"));
-body.push(bullet("Curbs behind long rows of parked cars that never move are flagged, then walked, not measured from the car."));
+body.push(bullet("Long hidden gaps and places where the curb may change behind a car are flagged, then walked, not measured from the car."));
 body.push(bullet("Pavement condition (cracks, broken tiles) is not covered unless added later."));
 body.push(bullet("Map positions stay at about 1–3 m unless we get LEB-CORS access or a $220 GPS receiver. Widths are not affected."));
 
@@ -297,7 +307,7 @@ body.push(table(["Risk", "How we test it", "Fallback"], [
   ["A reported iOS bug may cause drift", "Repeat the loop with LiDAR off", "Use an older iOS version"],
   ["Phone overheating", "Two-hour run in the morning", "Capture before 11:00 or after 16:00"],
   ["LEB-CORS access unknown", "Send a formal request now", "Own base receiver, or skip; widths do not need it"],
-  ["Parked cars may never move", "Drive 5 streets at three times of day", "Walk the flagged blocks"],
+  ["Parked cars may never move", "Drive 5 streets at three times of day", "Bridge with the guided curve; walk only long gaps"],
 ], [3000, 3326, 2700]));
 body.push(gap());
 
@@ -338,8 +348,8 @@ body.push(H2("What none of them fix"));
 body.push(bullet("Parked cars still hide the curb. That is geometry, not the sensor, so re-driving and walking stay in the plan."));
 body.push(bullet("LEB-CORS access is still unknown. Widths do not need it."));
 body.push(H2("Effect on accuracy (estimates)"));
-body.push(bullet("Option A: about 5–10 cm on measured stretches and 8–12 cm per block, if the rig test passes."));
-body.push(bullet("Option C: about 3–6 cm on measured stretches and 7–10 cm per block. Parked cars become almost the only limit."));
+body.push(bullet("Option A: about 5–10 cm on measured stretches and 7–10 cm per block, if the rig test passes."));
+body.push(bullet("Option C: about 3–6 cm on measured stretches and 6–9 cm per block. Parked cars become almost the only limit."));
 body.push(H2("Recommendation"));
 body.push(...numbered([
   "Run the one-day rig test with the iPhone first. It costs almost nothing.",
