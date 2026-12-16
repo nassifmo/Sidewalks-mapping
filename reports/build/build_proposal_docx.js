@@ -48,14 +48,14 @@ const gap = () => new Paragraph({ children: [], spacing: { after: 120 } });
 
 // ---------- content
 const body = [];
-body.push(new Paragraph({ children: [new TextRun({ text: "Proposal: Automatic Sidewalk Mapping for Beirut", bold: true, size: 36 })], spacing: { after: 120 } }));
+body.push(new Paragraph({ children: [new TextRun({ text: "Proposal: Automatic Sidewalk Mapping for Lebanon, Starting with Beirut", bold: true, size: 36 })], spacing: { after: 120 } }));
 body.push(P("Steps, expected results and accuracy"));
 body.push(P("Prepared by: [Your name]"));
 body.push(P("For: [Supervisor name]"));
 body.push(P("Date: 16 December 2026", { spacing: { after: 240 } }));
 
 body.push(H1("1. Purpose"));
-body.push(P("This proposal sets out the full process for mapping Beirut's sidewalks automatically. The goal is to measure each sidewalk's width and to locate the objects on it, with each object's distance from the curb. I am asking for your approval of the steps and for support with a one-day test of the equipment."));
+body.push(P("This proposal sets out the full process for mapping Lebanon's sidewalks automatically, starting with a pilot in Beirut and then extending to the rest of the country. The goal is to measure each sidewalk's width and to locate the objects on it, with each object's distance from the curb. I am asking for your approval of the steps and for support with a one-day test of the equipment."));
 
 body.push(H1("2. Where we are now"));
 body.push(bullet("An automatic pipeline already measures sidewalk width from free street photos (Mapillary)."));
@@ -381,10 +381,44 @@ body.push(...numbered([
   "Time for about 150 field check measurements during validation.",
 ], newList()));
 
+body.push(H1("15. Extending to all of Lebanon"));
+body.push(P("Nothing in the method is specific to Beirut. Law 81/2018 applies nationwide, LEB-CORS has stations across the country, and the rig works on any street that can be driven. Beirut is the pilot, not the limit."));
+body.push(H2("Order of work"));
+body.push(...numbered([
+  "Finish and validate the Beirut pilot.",
+  "Extend to the other large cities, such as Tripoli, Saida, Jounieh, Zahle and Tyre.",
+  "Extend to towns.",
+  "Extend to villages last, where many roads have no sidewalk.",
+], newList()));
+body.push(H2("Steps for each new area"));
+body.push(...numbered([
+  "Check where sidewalks exist, using OpenStreetMap streets and Mapillary photos.",
+  "Record roads with no sidewalk as \"no sidewalk\", instead of forcing a width.",
+  "Drive the area with the same rig and settings.",
+  "Laser-measure 30 check stations in each new district.",
+  "If the error rises, label 50–100 local frames and retrain the models.",
+  "Add local object types to the detector when needed.",
+  "Use LEB-CORS where it has coverage, or our own base receiver elsewhere.",
+  "Publish each area as soon as it passes its check.",
+], newList()));
+body.push(H2("What changes outside Beirut"));
+body.push(bullet("Villages and mountain roads often have no sidewalk or curb."));
+body.push(bullet("Steep streets need the ground surface fitted locally, which the method already does every 5–10 m."));
+body.push(bullet("Paving, curb stones and street objects differ, so each district gets its own check."));
+body.push(bullet("Mapillary photos are sparse outside large cities, so the iPhone capture matters more."));
+body.push(bullet("Heat, for example in the Bekaa, makes morning and late-afternoon capture more important."));
+body.push(bullet("Mobile internet is needed for live LEB-CORS corrections; without it, positions are corrected afterwards."));
+body.push(H2("Scale and partners"));
+body.push(bullet("One car team captures about 30–60 km of street side per day."));
+body.push(bullet("Each street needs two passes, one per side."));
+body.push(bullet("The target is under 0.5 human hours per km, measured during the pilot."));
+body.push(bullet("Several teams can work in parallel, using the same capture manual and checklists."));
+body.push(bullet("Useful partners: municipalities, universities in other cities, the Directorate of Geographic Affairs for LEB-CORS, and the OpenStreetMap Lebanon community."));
+
 // ---------- document
 const doc = new Document({
   creator: "[Your name]",
-  title: "Proposal: Automatic Sidewalk Mapping for Beirut",
+  title: "Proposal: Automatic Sidewalk Mapping for Lebanon, Starting with Beirut",
   styles: {
     default: { document: { run: { font: FONT, size: 22, color: BLACK } } },
     paragraphStyles: [
