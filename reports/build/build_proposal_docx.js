@@ -301,11 +301,59 @@ body.push(table(["Risk", "How we test it", "Fallback"], [
 ], [3000, 3326, 2700]));
 body.push(gap());
 
-body.push(H1("12. What I am asking for"));
+body.push(H1("12. Reducing the iPhone risks"));
+body.push(P("Most of the open risks come from the iPhone: tracking on a roof, an iOS drift bug, overheating, short LiDAR range in sun, limited exposure control and poor GPS. A phone cannot be made risk-free, but most of these risks can be removed by changing what does the measuring. There are three options, from cheapest to most robust. Prices are approximate and will be checked before buying."));
+body.push(H2("Option A: Keep the iPhone and harden it (about $50–100)"));
+body.push(bullet("Pin one iOS version and never update it during a campaign."));
+body.push(bullet("Add a white sunshade and a small fan, and swap batteries instead of charging."));
+body.push(bullet("Capture before 11:00 and after 16:00."));
+body.push(bullet("Add a $220 RTK GPS receiver to fix positioning."));
+body.push(bullet("Removes: GPS, and most of the heat risk."));
+body.push(bullet("Leaves: tracking on the roof, the iOS bug, LiDAR range and exposure control."));
+body.push(H2("Option B: Use a stereo depth camera instead (about $500)"));
+body.push(bullet("A stereo camera such as the ZED 2i measures depth with two lenses, out to about 15–20 m, outdoors and in sun."));
+body.push(bullet("It is weatherproof and runs on our laptop's NVIDIA GPU."));
+body.push(bullet("Removes: LiDAR range, heat, the iOS bug and exposure control."));
+body.push(bullet("Leaves: tracking. In the one published car test, the ZED 2 drifted where the iPhone did not."));
+body.push(H2("Option C: Use a small car LiDAR plus a camera (about $750 plus a camera)"));
+body.push(bullet("A scanner such as the Livox Mid-360 measures in 3D out to about 40 m, in full sun, to about ±2 cm."));
+body.push(bullet("Free open-source software (FAST-LIO2) tracks the car from the laser and a built-in motion sensor. It is proven on vehicles."));
+body.push(bullet("Curb steps and walls are measured directly in 3D, so there is no depth guessing and no scale problem."));
+body.push(bullet("An action camera, or the iPhone used only as a camera, supplies images for labelling and object detection."));
+body.push(bullet("Removes: tracking on the roof, the iOS bug, depth range, scale and most heat risk."));
+body.push(bullet("Adds: 12 V power from the car, a laptop in the car, a one-time LiDAR-to-camera calibration, some Linux setup, and a tilted mount."));
+body.push(H2("Comparison"));
+body.push(table(["Risk", "A: Hardened iPhone", "B: Stereo camera", "C: LiDAR + camera"], [
+  ["Tracking on the roof", "Still a risk", "Still a risk", "Removed"],
+  ["iOS drift bug", "Still a risk", "Removed", "Removed"],
+  ["Heat", "Reduced", "Removed", "Mostly removed"],
+  ["Depth range in sun", "Still a risk", "Removed", "Removed"],
+  ["Blur and exposure", "Still a risk", "Removed", "Removed"],
+  ["GPS position", "Removed (with receiver)", "Needs receiver", "Needs receiver"],
+  ["Approximate cost", "$270", "$500 + receiver", "$750 + camera + receiver"],
+  ["Setup effort", "Low", "Medium", "Highest"],
+], [2600, 2142, 2142, 2142]));
+body.push(gap());
+body.push(H2("What none of them fix"));
+body.push(bullet("Parked cars still hide the curb. That is geometry, not the sensor, so re-driving and walking stay in the plan."));
+body.push(bullet("LEB-CORS access is still unknown. Widths do not need it."));
+body.push(H2("Effect on accuracy (estimates)"));
+body.push(bullet("Option A: about 5–10 cm on measured stretches and 8–12 cm per block, if the rig test passes."));
+body.push(bullet("Option C: about 3–6 cm on measured stretches and 7–10 cm per block. Parked cars become almost the only limit."));
+body.push(H2("Recommendation"));
+body.push(...numbered([
+  "Run the one-day rig test with the iPhone first. It costs almost nothing.",
+  "If tracking, heat and range pass, stay with Option A.",
+  "If tracking or range fails, move to Option C, keeping the iPhone as the camera.",
+  "Skip Option B, because it does not fix tracking, the biggest unknown.",
+], newList()));
+
+body.push(H1("13. What I am asking for"));
 body.push(...numbered([
   "Approval of the steps in this proposal.",
   "Approval to run the one-day rig test.",
   "A small equipment budget: roof pole and clamp, laser distance meter, and optionally a $220 GPS receiver.",
+  "Approval in principle for Option C (about $750 plus a camera), used only if the iPhone fails the rig test.",
   "Help with a university letter for the LEB-CORS access request.",
   "Advice on the Law 81/2018 declaration, or whether a university exemption applies.",
   "Time for about 150 field check measurements during validation.",
