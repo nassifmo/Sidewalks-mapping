@@ -266,7 +266,7 @@ body.push(H1("13. Two terms explained"));
 body.push(P("**LEB-CORS:** Lebanon's network of 13 GPS reference stations, run by the Lebanese Army's Directorate of Geographic Affairs. Its corrections improve GPS from about 5–10 m to about 3 cm. It affects only where sidewalks sit on the map, not widths or object distances. Access terms are unknown, so we will request access formally."));
 body.push(P("**Law 81/2018:** Lebanon's Law on Electronic Transactions and Personal Data. Anything that can identify a person is personal data, and processing it normally requires a declaration to the Ministry of Economy and Trade unless an exemption applies. Our videos show faces and number plates, hence the privacy precautions in section 7. The university should confirm whether we must declare."));
 
-body.push(H1("14. What I am asking for"));
+body.push(H1("14. Asking"));
 body.push(...numbered([
   "Approval of the steps in this proposal.",
   "Approval to run the one-day rig test.",
