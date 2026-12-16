@@ -51,7 +51,7 @@ const gap = () => new Paragraph({ children: [], spacing: { after: 120 } });
 const body = [];
 body.push(new Paragraph({ children: [new TextRun({ text: "Proposal: Automatic Sidewalk Mapping for Lebanon, Starting with Beirut", bold: true, size: 36 })], spacing: { after: 120 } }));
 body.push(P("Steps, expected results and accuracy"));
-body.push(P("Prepared by [Your name] for [Supervisor name], 16 December 2026", { spacing: { after: 240 } }));
+body.push(P("Prepared by Mohamad Nassif for Prof. Maya Abou Zeid, 16 December 2026", { spacing: { after: 240 } }));
 
 body.push(H1("1. Purpose"));
 body.push(P("This proposal sets out how to map Lebanon's sidewalks automatically, starting with a Beirut pilot. For each sidewalk we measure the width and locate the objects on it, with their distance from the curb. I am asking you to approve the steps and to support a one-day equipment test."));
@@ -303,7 +303,7 @@ body.push(bullet("Partners: municipalities, universities in other cities, the Di
 
 // ---------- document
 const doc = new Document({
-  creator: "[Your name]",
+  creator: "Mohamad Nassif",
   title: "Proposal: Automatic Sidewalk Mapping for Lebanon, Starting with Beirut",
   styles: {
     default: { document: { run: { font: FONT, size: 22, color: BLACK } } },
